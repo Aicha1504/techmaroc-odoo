@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="sequence_demande" model="ir.sequence">
+        <field name="name">Demande d'effacement</field>
+        <field name="code">effacement.demande</field>
+        <field name="prefix">EFF/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="service_effacement" model="product.product">
+        <field name="name">Effacement sécurisé d'un disque</field>
+        <field name="type">service</field>
+        <field name="list_price">100</field>
+    </record>
+    <record id="service_destruction" model="product.product">
+        <field name="name">Destruction physique d'un disque</field>
+        <field name="type">service</field>
+        <field name="list_price">150</field>
+    </record>
+</odoo>

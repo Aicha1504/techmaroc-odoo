@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_client_clinique" model="res.partner">
+        <field name="name">Clinique Atlas (démo)</field>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="demo_client_banque" model="res.partner">
+        <field name="name">Banque du Centre (démo)</field>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="demo_client_ecole" model="res.partner">
+        <field name="name">École Al Amal (démo)</field>
+        <field name="is_company" eval="True"/>
+    </record>
+
+    <!-- Demande certifiée : un disque effacé, un disque détruit, total 250 -->
+    <record id="demo_demande_certifiee" model="effacement.demande">
+        <field name="client_id" ref="demo_client_clinique"/>
+        <field name="technicien_id" ref="base.user_admin"/>
+        <field name="support_ids" eval="[
+            (0, 0, {'name': 'SN-101', 'equipement': 'PC portable 1', 'type_support': 'ssd', 'capacite': 512, 'methode': 'logiciel', 'resultat': 'efface'}),
+            (0, 0, {'name': 'SN-102', 'equipement': 'PC portable 2', 'type_support': 'hdd', 'capacite': 500, 'methode': 'destruction', 'resultat': 'detruit'})]"/>
+    </record>
+    <function model="effacement.demande" name="action_demarrer" eval="[ref('demo_demande_certifiee')]"/>
+    <function model="effacement.demande" name="action_envoyer_verification" eval="[ref('demo_demande_certifiee')]"/>
+    <function model="effacement.demande" name="action_certifier" eval="[ref('demo_demande_certifiee')]"/>
+
+    <!-- Demande en cours : un disque effacé sur trois, un échec -->
+    <record id="demo_demande_en_cours" model="effacement.demande">
+        <field name="client_id" ref="demo_client_banque"/>
+        <field name="technicien_id" ref="base.user_admin"/>
+        <field name="support_ids" eval="[
+            (0, 0, {'name': 'SN-201', 'equipement': 'PC de bureau 1', 'capacite': 1000, 'resultat': 'efface'}),
+            (0, 0, {'name': 'SN-202', 'equipement': 'PC de bureau 2', 'capacite': 1000, 'resultat': 'echec'}),
+            (0, 0, {'name': 'SN-203', 'equipement': 'Serveur', 'type_support': 'ssd', 'capacite': 2000})]"/>
+    </record>
+    <function model="effacement.demande" name="action_demarrer" eval="[ref('demo_demande_en_cours')]"/>
+
+    <!-- Demande reçue -->
+    <record id="demo_demande_recue" model="effacement.demande">
+        <field name="client_id" ref="demo_client_ecole"/>
+        <field name="technicien_id" ref="base.user_admin"/>
+        <field name="support_ids" eval="[(0, 0, {'name': 'SN-301', 'equipement': 'PC salle informatique', 'capacite': 250})]"/>
+    </record>
+</odoo>

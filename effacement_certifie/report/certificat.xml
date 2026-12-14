@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_certificat" model="ir.actions.report">
+        <field name="name">Certificat d'effacement</field>
+        <field name="model">effacement.demande</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">effacement_certifie.certificat</field>
+        <field name="print_report_name">'Certificat ' + (object.name or '').replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_effacement_demande"/>
+        <field name="groups_id" eval="[(4, ref('group_responsable'))]"/>
+    </record>
+
+    <template id="certificat">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Certificat d'effacement de données</h2>
+                        <p>Numéro : <strong t-field="doc.name"/></p>
+                        <p>
+                            <strong t-field="doc.company_id.name"/> certifie que les supports de données
+                            confiés par <strong t-field="doc.client_id.name"/>
+                            le <span t-field="doc.date_reception"/> ont été effacés ou détruits,
+                            selon le détail ci-dessous.
+                        </p>
+                        <table class="table table-sm mt-4">
+                            <thead>
+                                <tr>
+                                    <th>N° de série</th>
+                                    <th>Équipement</th>
+                                    <th>Type</th>
+                                    <th class="text-end">Capacité</th>
+                                    <th>Méthode</th>
+                                    <th>Résultat</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.support_ids" t-as="support">
+                                    <td><span t-field="support.name"/></td>
+                                    <td><span t-field="support.equipement"/></td>
+                                    <td><span t-field="support.type_support"/></td>
+                                    <td class="text-end"><span t-out="support.capacite"/> Go</td>
+                                    <td><span t-field="support.methode"/></td>
+                                    <td><span t-field="support.resultat"/></td>
+                                    <td><span t-field="support.date_traitement"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p>Nombre de disques traités : <strong t-field="doc.nb_supports"/></p>
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <p>Technicien : <span t-field="doc.technicien_id.name"/></p>
+                            </div>
+                            <div class="col-6">
+                                <p>Certifié par : <span t-field="doc.responsable_id.name"/></p>
+                                <p>Le : <span t-field="doc.date_certification"/></p>
+                                <p>Signature :</p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

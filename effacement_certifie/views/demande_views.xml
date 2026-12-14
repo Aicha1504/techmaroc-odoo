@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_demande_list" model="ir.ui.view">
+        <field name="name">effacement.demande.list</field>
+        <field name="model">effacement.demande</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="date_reception"/>
+                <field name="date_prevue"/>
+                <field name="technicien_id" widget="many2one_avatar_user"/>
+                <field name="nb_supports" string="Disques"/>
+                <field name="progression" widget="progressbar"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="montant_total" sum="Total"/>
+                <field name="state" widget="badge" decoration-info="state == 'en_cours'" decoration-warning="state == 'a_verifier'" decoration-success="state == 'certifie'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_demande_form" model="ir.ui.view">
+        <field name="name">effacement.demande.form</field>
+        <field name="model">effacement.demande</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_demarrer" type="object" string="Démarrer" class="btn-primary" invisible="state != 'recu'"/>
+                    <button name="action_envoyer_verification" type="object" string="Envoyer en vérification" class="btn-primary" invisible="state != 'en_cours'"/>
+                    <button name="action_certifier" type="object" string="Certifier" class="btn-primary" invisible="state != 'a_verifier'" groups="effacement_certifie.group_responsable" confirm="Après la certification, la demande ne sera plus modifiable. Continuer ?"/>
+                    <button name="action_renvoyer" type="object" string="Renvoyer" invisible="state != 'a_verifier'" groups="effacement_certifie.group_responsable"/>
+                    <button name="action_imprimer_certificat" type="object" string="Imprimer le certificat" class="btn-primary" invisible="state != 'certifie'" groups="effacement_certifie.group_responsable"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_voir_commande" type="object" string="Commande" class="oe_stat_button" icon="fa-shopping-cart" invisible="not sale_order_id" groups="sales_team.group_sale_salesman"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="client_id" readonly="state == 'certifie'"/>
+                            <field name="technicien_id" widget="many2one_avatar_user" readonly="state == 'certifie'"/>
+                            <field name="date_reception" readonly="state == 'certifie'"/>
+                            <field name="date_prevue" readonly="state == 'certifie'"/>
+                        </group>
+                        <group>
+                            <field name="nb_supports"/>
+                            <field name="progression" widget="progressbar"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="sale_order_id" invisible="1"/>
+                            <field name="company_id" invisible="1" groups="!base.group_multi_company"/>
+                            <field name="montant_total"/>
+                            <field name="responsable_id" invisible="state != 'certifie'"/>
+                            <field name="date_certification" invisible="state != 'certifie'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state == 'certifie'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Disques" name="disques">
+                            <field name="support_ids" readonly="state in ('a_verifier', 'certifie')">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="equipement"/>
+                                    <field name="type_support"/>
+                                    <field name="capacite"/>
+                                    <field name="methode"/>
+                                    <field name="resultat" decoration-success="resultat in ('efface', 'detruit')" decoration-danger="resultat == 'echec'"/>
+                                    <field name="date_traitement"/>
+                                    <field name="service_id" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="prix" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Remarques" name="remarques">
+                            <field name="note" readonly="state == 'certifie'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_demande_kanban" model="ir.ui.view">
+        <field name="name">effacement.demande.kanban</field>
+        <field name="model">effacement.demande</field>
+        <field name="arch" type="xml">
+            <!-- On change d'état avec les boutons, pas en déplaçant les cartes -->
+            <kanban default_group_by="state" records_draggable="0" group_create="0" group_edit="0" group_delete="0">
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="client_id"/>
+                        <span><field name="nb_supports"/> disque(s)</span>
+                        <field name="progression" widget="progressbar"/>
+                        <footer>
+                            <field name="montant_total"/>
+                            <field name="technicien_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_demande_calendar" model="ir.ui.view">
+        <field name="name">effacement.demande.calendar</field>
+        <field name="model">effacement.demande</field>
+        <field name="arch" type="xml">
+            <calendar date_start="date_prevue" color="technicien_id" mode="month" quick_create="0">
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_demande_search" model="ir.ui.view">
+        <field name="name">effacement.demande.search</field>
+        <field name="model">effacement.demande</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="technicien_id"/>
+                <field name="support_ids" string="N° de série" filter_domain="[('support_ids.name', 'ilike', self)]"/>
+                <filter name="mes_demandes" string="Mes demandes" domain="[('technicien_id', '=', uid)]"/>
+                <filter name="a_verifier" string="À vérifier" domain="[('state', '=', 'a_verifier')]"/>
+                <filter name="en_retard" string="En retard" domain="[('state', '!=', 'certifie'), ('date_prevue', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="groupe_etat" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="groupe_client" string="Client" context="{'group_by': 'client_id'}"/>
+                    <filter name="groupe_technicien" string="Technicien" context="{'group_by': 'technicien_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_demande" model="ir.actions.act_window">
+        <field name="name">Demandes</field>
+        <field name="res_model">effacement.demande</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez votre première demande</p>
+            <p>Enregistrez les disques d'un client, suivez leur effacement et imprimez le certificat.</p>
+        </field>
+    </record>
+</odoo>

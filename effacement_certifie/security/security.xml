@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_fin_de_vie" model="ir.module.category">
+        <field name="name">Fin de vie des équipements</field>
+    </record>
+    <record id="group_technicien" model="res.groups">
+        <field name="name">Technicien</field>
+        <field name="category_id" ref="module_category_fin_de_vie"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_responsable" model="res.groups">
+        <field name="name">Responsable</field>
+        <field name="category_id" ref="module_category_fin_de_vie"/>
+        <field name="implied_ids" eval="[(4, ref('group_technicien'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Chaque utilisateur voit seulement les données de ses sociétés -->
+    <record id="rule_demande_societe" model="ir.rule">
+        <field name="name">Demande : société</field>
+        <field name="model_id" ref="model_effacement_demande"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_support_societe" model="ir.rule">
+        <field name="name">Disque : société</field>
+        <field name="model_id" ref="model_effacement_support"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

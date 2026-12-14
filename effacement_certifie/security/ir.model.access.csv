@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+demande_technicien,demande technicien,model_effacement_demande,group_technicien,1,1,1,0
+demande_responsable,demande responsable,model_effacement_demande,group_responsable,1,1,1,1
+support_technicien,support technicien,model_effacement_support,group_technicien,1,1,1,1

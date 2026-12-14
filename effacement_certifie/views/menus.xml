@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_fin_de_vie" name="Fin de vie" web_icon="effacement_certifie,static/description/icon.png" groups="group_technicien" sequence="50"/>
+    <menuitem id="menu_demande" name="Demandes" parent="menu_fin_de_vie" action="action_demande" sequence="10"/>
+    <menuitem id="menu_support" name="Disques" parent="menu_fin_de_vie" action="action_support" sequence="20"/>
+</odoo>
